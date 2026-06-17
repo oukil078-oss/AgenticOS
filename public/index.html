@@ -3,19 +3,73 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>AgenticOS Phase 0</title>
+  <title>AgenticOS Phase 1</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header>
-    <h1>AgenticOS – Phase 0</h1>
+    <h1>AgenticOS – Phase 1</h1>
   </header>
   <main>
-    <div id="status">Checking backend…</div>
-    <button id="checkBtn">Check Health</button>
+    <div class="container">
+      <!-- Chat Interface -->
+      <div class="chat-interface">
+        <div class="chat-header">
+          <h2>AgenticOS Chat</h2>
+          <div class="status-indicator" id="statusIndicator">Checking backend…</div>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+          <div class="message system">
+            Welcome to AgenticOS! Select an assistant mode and type a message to get started.
+          </div>
+        </div>
+        
+        <div class="chat-controls">
+          <div class="control-group">
+            <label for="assistantSelect">Assistant:</label>
+            <select id="assistantSelect">
+              <option value="jarvis">Jarvis (General/Study)</option>
+              <option value="unibuddy">UniBuddy (Study)</option>
+              <option value="devbuddy">DevBuddy (Development)</option>
+            </select>
+          </div>
+          
+          <div class="control-group">
+            <label for="modeSelect">Mode:</label>
+            <select id="modeSelect">
+              <option value="general">General</option>
+              <option value="study">Study</option>
+              <option value="dev">Development</option>
+              <option value="">Auto (based on assistant)</option>
+            </select>
+          </div>
+          
+          <div class="control-group">
+            <label for="providerSelect">Provider (Optional):</label>
+            <select id="providerSelect">
+              <option value="">Auto-select</option>
+              <option value="nim">NVIDIA NIM</option>
+              <option value="claude-proxy">Claude Proxy</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="chat-input">
+          <form id="chatForm">
+            <textarea 
+              id="messageInput" 
+              placeholder="Type your message here..." 
+              rows="3"
+              required></textarea>
+            <button type="submit">Send</button>
+          </form>
+        </div>
+      </div>
+    </div>
   </main>
   <footer>
-    <small>Local‑only dev build</small>
+    <small>Local‑only dev build • Phase 1: Core backend + LLM routing</small>
   </footer>
   <script src="script.js"></script>
 </body>

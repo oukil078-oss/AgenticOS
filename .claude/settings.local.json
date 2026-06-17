@@ -4,7 +4,9 @@
       "Bash(curl -s http://localhost:3000/api/health)",
       "Bash(jobs)",
       "Bash(git init *)",
-      "Bash(npm install *)"
+      "Bash(npm install *)",
+      "Bash(git add *)",
+      "Bash(git commit *)"
     ]
   }
 }
