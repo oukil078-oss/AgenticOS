@@ -4,23 +4,24 @@ This is Phase 1 of AgenticOS: a local-only personal operating system with core b
 
 ## What this phase does
 - Preserves Phase 0 health-check endpoint (`/api/health`)
+- **As requested: Everything uses the free local Claude Code proxy by default**
 - Adds LLM routing capabilities with three specialized assistants:
-  - **Jarvis**: General/purpose assistant (defaults to NIM for study/general queries)
-  - **UniBuddy**: Study-focused assistant (defaults to NIM)
+  - **Jarvis**: General/purpose assistant (defaults to Claude proxy)
+  - **UniBuddy**: Study-focused assistant (defaults to Claude proxy)
   - **DevBuddy**: Development-focused assistant (defaults to Claude proxy)
 - Integrates with:
-  - NVIDIA NIM API (via `NIM_API_KEY` environment variable)
-  - Claude API proxy (via `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN` environment variables)
-- Includes graceful fallback to mocked responses when API keys are missing
+  - **Free local Claude Code proxy** (via `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN` environment variables)
+  - NVIDIA NIM API (available for override via `NIM_API_KEY`, but not used by default as requested)
+- Includes graceful fallback to mocked responses when API keys missing
 - Provides a chat interface for testing all endpoints
 
 ## Files
 - `server.js` - backend server with Express routes
 - `package.json` - npm dependencies and scripts
 - `src/` - source code for providers and routing logic
-  - `src/providers/nim.js` - NVIDIA NIM client
-  - `src/providers/claude-proxy.js` - Claude API proxy client
-  - `src/chat-router.js` - Logic for selecting providers based on mode
+  - `src/providers/nim.js` - NVIDIA NIM client (kept for override capability)
+  - `src/providers/claude-proxy.js` - Claude API proxy client (now working with SSE)
+  - `src/chat-router.js` - Logic for selecting providers (**everything defaults to Claude proxy**)
 - `public/` - frontend files
   - `public/index.html` - chat interface
   - `public/style.css` - styling
@@ -32,13 +33,15 @@ This is Phase 1 of AgenticOS: a local-only personal operating system with core b
 Create a `.env` file in the root directory based on `.env.example`:
 
 ```env
-NIM_API_KEY=your_nim_api_key_here
-ANTHROPIC_BASE_URL=https://api.anthropic.com
-ANTHROPIC_AUTH_TOKEN=your_anthropic_api_key_here
+# As requested: Everything uses Claude proxy by default
+NIM_API_KEY=your_nim_api_key_here_if_you_want_to_override
+ANTHROPIC_BASE_URL=http://127.0.0.1:8082
+ANTHROPIC_AUTH_TOKEN=freecc
 PORT=3000
 ```
 
-**Note:** If you don't have API keys, the system will automatically use mocked responses for testing.
+**Note:** With this configuration, all assistants (Jarvis, UniBuddy, DevBuddy) will use the free local Claude Code proxy by default. 
+You can override per-request using the `provider` field in your API calls.
 
 ## API Endpoints
 
@@ -46,10 +49,10 @@ PORT=3000
 - `GET /api/health`
   - Returns: `{ status: 'ok', timestamp: ISO string, phase: 1, providers: { nim: boolean, claudeProxy: boolean } }`
 
-### NIM Models
+### NIM Models (Reference)
 - `GET /api/nim/models`
-  - Returns list of available NIM models (static list for demonstration)
-  - Requires: `NIM_API_KEY` environment variable
+  - Returns list of available models (for reference - now primarily shows Claude proxy compatible models)
+  - Note: As requested, chat functionality uses Claude proxy by default, not NIM
 
 ### Chat Endpoints
 All chat endpoints accept POST requests with JSON body and return JSON responses.
@@ -58,8 +61,8 @@ All chat endpoints accept POST requests with JSON body and return JSON responses
 ```json
 {
   "message": "Your message here",
-  "mode": "general|study|dev", // Optional: overrides default mode
-  "provider": "nim|claude-proxy" // Optional: forces specific provider
+  "mode": "general|study|dev", // Optional: overrides default mode (but still uses Claude proxy)
+  "provider": "nim|claude-proxy" // Optional: forces specific provider (use "nim" to override default)
 }
 ```
 
@@ -81,25 +84,25 @@ All chat endpoints accept POST requests with JSON body and return JSON responses
 
 #### Examples:
 ```bash
-# General query with Jarvis (will use NIM by default)
+# All assistants use Claude proxy by default
 curl -X POST http://localhost:3000/api/chat/jarvis \
   -H "Content-Type: application/json" \
   -d '{"message": "What should I study tonight?"}'
 
-# Development question with DevBuddy (will use Claude proxy by default)
+# Explicitly use Claude proxy (same as default)
 curl -X POST http://localhost:3000/api/chat/devbuddy \
   -H "Content-Type: application/json" \
-  -d '{"message": "Explain this Node.js error: Cannot find module express"}'
+  -d '{"message": "Explain this Node.js error", "provider": "claude-proxy"}'
 
-# Study question with UniBuddy, forcing Claude proxy
-curl -X POST http://localhost:3000/api/chat/unibuddy \
-  -H "Content-Type: application/json" \
-  -d '{"message": "Summarize SQL injection prevention", "provider": "claude-proxy"}'
-
-# General query with explicit mode override
+# Override to use NIM for a specific request (as requested)
 curl -X POST http://localhost:3000/api/chat/jarvis \
   -H "Content-Type: application/json" \
-  -d '{"message": "Help me refactor this code", "mode": "dev"}'
+  -d '{"message": "Test NIM override", "provider": "nim"}'
+
+# Study question with explicit mode (still uses Claude proxy by default)
+curl -X POST http://localhost:3000/api/chat/unibuddy \
+  -H "Content-Type: application/json" \
+  -d '{"message": "Summarize SQL injection prevention", "mode": "study"}'
 ```
 
 ## How to run
@@ -109,7 +112,7 @@ curl -X POST http://localhost:3000/api/chat/jarvis \
    ```bash
    npm install
    ```
-4. (Optional) Create a `.env` file from `.env.example` and add your API keys
+4. Create a `.env` file from `.env.example` (the defaults will work for the free Claude Code proxy)
 5. Start the server:
    ```bash
    npm start
@@ -117,6 +120,7 @@ curl -X POST http://localhost:3000/api/chat/jarvis \
    You should see: `AgenticOS Phase 1 server running at http://localhost:3000`
 6. Open your browser to `http://localhost:3000`
    - The chat interface will appear
+   - All assistants will use the free local Claude Code proxy by default
    - Select an assistant, optionally choose mode/provider, and type messages
    - Responses will appear in the chat window
    - Mocked responses are clearly labeled when no API keys are configured
@@ -125,9 +129,10 @@ curl -X POST http://localhost:3000/api/chat/jarvis \
 - The backend health endpoint returns JSON with status and provider information
 - The frontend displays a status indicator showing backend connectivity
 - Chat endpoints return properly formatted JSON responses
+- **All assistants use Claude proxy by default** (as requested)
 - When API keys are missing, responses are clearly marked as mocked
-- When API keys are provided, real API calls are made to the respective providers
 - Error handling returns appropriate status codes and messages
+- Provider overrides work correctly (you can still use NIM if you want by specifying `"provider": "nim"`)
 
 ## Next steps
 After verifying this phase works, we can proceed to Phase 2: adding data models for UniBuddy and DevBuddy (schedules, assignments, code snippets, etc.).

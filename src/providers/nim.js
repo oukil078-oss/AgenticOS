@@ -4,7 +4,8 @@
 class NIMClient {
   constructor(apiKey) {
     this.apiKey = apiKey;
-    this.baseUrl = 'https://integrate.api.nvidia.com/v1';
+    // Try different base URL if the default doesn't work
+    this.baseUrl = 'https://api.nim.nvidia.com/v1';
   }
 
   async chatCompletions(messages, options = {}) {
